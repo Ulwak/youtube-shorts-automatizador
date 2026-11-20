@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <link rel="stylesheet" href="styles/style.css">
+    <link rel="stylesheet" href="/static/styles/style.css">
     <title>Automatizador De Shorts De Youtube</title>
 </head>
 <body>
@@ -29,10 +29,11 @@
                 </tr>
             </thead>
         </table>
+        <input type="text" id="api_key_gemini" placeholder="API KEY DE GEMINI">
         <input type="number" id="cantidad_shorts" placeholder="Cantidad de shorts a crear (Ej: 1)">
         <button id="crear_short" type="button" onclick="enviar_y_recibir_datos()">Crear Short</button>
         <h3 id="encabezado_puntitos"></h3>
     </div>
-    <script src="scripts/script.js"></script>
+    <script src="/static/scripts/script.js"></script>
 </body>
 </html>

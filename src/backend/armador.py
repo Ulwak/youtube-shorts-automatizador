@@ -1,6 +1,8 @@
 from time import perf_counter
 tiempo_inicial = perf_counter()
 import datetime
+import sys
+import shutil
 from pathlib import Path
 from Base.selector import seleccionador_archivos
 from Base.ensamblador import ensamblador_short
@@ -11,7 +13,10 @@ from Base.subidor import subir_short
 from Base.log import crear_logs
 
 def main():
+    desde_web, datos = capturar_datos()
+    
     ruta_raiz = Path(__file__).parent.parent.parent
+
     logs = crear_logs(ruta_raiz)
     try:
         iniciar_db(ruta_raiz)
@@ -24,7 +29,10 @@ def main():
             diferencia = (fecha_actual - ultimo_respaldo).days
             if diferencia >= 1:
                 while True:
-                    decision = input(f"Han pasado {diferencia} dias desde el ultimo respaldo de la base de datos, ¿Desea realizar un respaldo ahora? (Si / No): ").lower()
+                    if not desde_web:
+                        decision = input(f"Han pasado {diferencia} dias desde el ultimo respaldo de la base de datos, ¿Desea realizar un respaldo ahora? (Si / No): ").lower()
+                    else:
+                        decision = datos[0]
                     if decision not in ["si", "no"]:
                         print("Ingrese una opcion valida (Si / No)")
                     elif decision == "si":
@@ -36,7 +44,10 @@ def main():
                         break
         else:
             while True:
-                decision = input("No se encontraron respaldos de la Base de Datos, ¿Desea realizar un respaldo ahora? (Si / No): ").lower()
+                if not desde_web:
+                    decision = input("No se encontraron respaldos de la Base de Datos, ¿Desea realizar un respaldo ahora? (Si / No): ").lower()
+                else:
+                    decision = datos[0]
                 if decision not in ["si", "no"]:
                     print("Ingrese una opcion valida (Si / No)")
                 elif decision == "si":
@@ -66,7 +77,10 @@ def main():
     
     while True:
         try:
-            cantidad_shorts = int(input("Ingrese la cantidad de shorts que usted desea crear (mayor o igual a 1): "))
+            if not desde_web:
+                cantidad_shorts = int(input("Ingrese la cantidad de shorts que usted desea crear (mayor o igual a 1): "))
+            else:
+                cantidad_shorts = datos[3]
             if cantidad_shorts >= 1:
                 logs["ejecucion"].info(f"Cantidad de shorts requerida y validada (cantidad: {cantidad_shorts})")
                 break
@@ -74,14 +88,17 @@ def main():
             print("Ingrese un numero entero para continuar")
             logs["inputs_usuario"].warning("El usuario ingreso un numero el cual no es entero")
     try:
-        descargador_verificador(cantidad_shorts, ruta_raiz)
+        descargador_verificador(cantidad_shorts, ruta_raiz, desde_web, datos)
         logs["ejecucion"].info("Descarga de memes realizada con exito")
     except Exception as error_red:
         logs["red"].exception(f"Ocurrio un error de red: {error_red}")
         stock = obtener_memes_ya_almacenados(ruta_raiz)
         if any(cantidad < (cantidad_shorts * 2) for cantidad in stock.values()):
             print("Se detecto que en las carpetas no hay la cantidad minima de memes. ¿Desea continuar? (Por cada short se utilizaran 2 memes, si una carpeta tiene menos que la cantidad de shorts * 2 el programa movera los memes usados correspondientes a esa categoria a la carpeta de disponibles para asegurar el funcionamiento aunque esto podria implicar la repeticion de memes.)")
-            continuar = input("¿Desea continuar la ejecucion? (Ingrese 'Y' para continuar o ingrese cualquier letra / numero para detener la ejecucion y rellenar manualmente las carpetas con memes o ejecutar el programa nuevamente para intentar rellenar las carpetas mediante la API) ").lower()
+            if not desde_web:
+                continuar = input("¿Desea continuar la ejecucion? (Ingrese 'Y' para continuar o ingrese cualquier letra / numero para detener la ejecucion y rellenar manualmente las carpetas con memes o ejecutar el programa nuevamente para intentar rellenar las carpetas mediante la API) ").lower()
+            else:
+                continuar = datos[1]
             if continuar not in ["y", "yes", "si", "sí"]:
                 logs["ejecucion"].info("Finaliza la ejecucion por fallo de red")
                 exit()
@@ -107,7 +124,20 @@ def main():
     logs["ejecucion"].info("Finalizacion de la ejecucion del programa")
     tiempo_total = perf_counter() - tiempo_inicial
     logs["duracion"].info(f"Duracion total de la ejecucion: {tiempo_total}")
-    return id_short
+
+def capturar_datos():
+    datos = []
+    try:
+        desde_web = sys.argv[1]
+        for veces in range(4):
+            dato = input("")
+            if veces == 3:
+                dato = int(dato)
+            datos.append(dato)
+        return desde_web, datos
+    except:
+        desde_web = False
+        return desde_web, None
 
 if __name__ == "__main__":
     main()

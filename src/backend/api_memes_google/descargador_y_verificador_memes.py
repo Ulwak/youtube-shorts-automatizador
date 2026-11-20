@@ -141,7 +141,7 @@ def esperar_a_gemini():
         time.sleep(tiempo_espera)
         log_gemini.info(f"Esperando {tiempo_espera} para evitar saturar la api de Gemini")
 
-def validar_memes(url, subreddit, stock_memes, lock, nombres_en_proceso, phash_en_proceso, ruta_raiz):
+def validar_memes(url, subreddit, stock_memes, lock, nombres_en_proceso, phash_en_proceso, ruta_raiz, desde_web, datos):
     try:
         nombre_meme = obtener_nombre_meme(url)
         log_descarga_memes.info(f"[{subreddit}] Procesando meme: {nombre_meme}")
@@ -172,7 +172,7 @@ def validar_memes(url, subreddit, stock_memes, lock, nombres_en_proceso, phash_e
                     categorias = list(stock_memes.keys())
                 log_descarga_memes.info(f"Listadas las categorias a las que puede corresponder la imagen: {categorias}")
                 esperar_a_gemini()
-                categoria = llamada_api(extension, bytes_base64, categorias)
+                categoria = llamada_api(extension, bytes_base64, categorias, desde_web, datos)
                 log_descarga_memes.info(f"Realizada la llamada a Gemini para clasificar el meme {nombre_meme}")
                 if categoria != "descartado":
                         meme_valido = True
@@ -200,7 +200,7 @@ def validar_memes(url, subreddit, stock_memes, lock, nombres_en_proceso, phash_e
                 if "phash_procesado" in locals():
                     phash_en_proceso.discard(phash_procesado)
 
-def descargador_verificador(shorts_a_crear, ruta_raiz):
+def descargador_verificador(shorts_a_crear, ruta_raiz, desde_web, datos):
     stock_memes = obtener_memes_ya_almacenados(ruta_raiz)
     objetivo = shorts_a_crear * 2
     log_ejecucion.info(f"Cantidad de memes requeridos definida ({objetivo})")
@@ -210,7 +210,7 @@ def descargador_verificador(shorts_a_crear, ruta_raiz):
         log_ejecucion.info(f"Obtenidas las {cantidad_url_sin_filtrar} URLs de los memes")
         log_ejecucion.info(f"Filtradas las URLs que contenian formatos de imagenes no compatibles. URLs validas: {cantidad_url_limpia}")
         with ThreadPoolExecutor(max_workers=8) as trabajador:
-            tareas = [trabajador.submit(validar_memes, i, subreddit, stock_memes, lock_datos, nombres_en_proceso, phash_en_proceso, ruta_raiz) for i in lista_url_limpia]
+            tareas = [trabajador.submit(validar_memes, i, subreddit, stock_memes, lock_datos, nombres_en_proceso, phash_en_proceso, ruta_raiz, desde_web, datos) for i in lista_url_limpia]
             for tarea in as_completed(tareas):
                 meme_valido, categoria, nombre_meme, imagen, phash = tarea.result()
                 if meme_valido:
