@@ -1,7 +1,4 @@
 # Youtube-Shorts-Automatizador
-La explicacion se encuentra tanto en version en español como version en ingles.
-The explanation is available in both Spanish and English versions.
-
 # Indice:
 
 1. ¿Qué es un Automatizador de Shorts?
@@ -109,3 +106,4 @@ Finalmente armador.py se encarga de actualizar el estado de los memes, imagen pa
 3. Mayor sistema de logs.
 4. Refactorizar para mantener el codigo mas legible.
 5. Mejorar el sistema de Backups para permitir el almacenamiento en la nube y no solo a nivel local. Ampliar las copias a varios backups y no unicamente 1 solo archivo que se reemplaza en cada respaldo.
+6. Agregar documentación tanto en Inglés como en Español.
