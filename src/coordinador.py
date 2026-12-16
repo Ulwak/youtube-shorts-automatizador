@@ -24,21 +24,31 @@ def llamar_armador():
     datos = [
         str(respuesta_json.get("respaldar_db")),
         str(respuesta_json.get("reutilizar_memes")),
+        str(respuesta_json.get("pub_yt")),
+        str(respuesta_json.get("pub_fb")),
+        str(respuesta_json.get("pub_ig")),
+        str(respuesta_json.get("pub_tt")),
         str(respuesta_json.get("api_key_gemini")),
         str(respuesta_json.get("cantidad_shorts"))
     ]
-    for valor in respuesta_json.values():
-        datos.append((str(valor)))
+
     inputs = "\n".join(datos) + "\n"
+    
     short = subprocess.run(
         [sys.executable, str(ruta_armador), "Desde Web"],
         input = inputs,
         capture_output = True,
         text = True
         )
+    
     id_del_short = short.stdout.strip().splitlines()
-    if id_del_short:
-        return jsonify({"respuesta": f"{id_del_short[-2]}"})
+
+    url_shorts = [linea for linea in id_del_short if "youtube.com" in linea]
+
+    print(url_shorts)
+    
+    if url_shorts:
+        return jsonify({"respuesta": url_shorts})
     else:
         return jsonify({"respuesta": "Fallo la subida del short"})
 

@@ -64,7 +64,7 @@ def calcular_proximo_horario(obtener_horario, ruta_raiz):
             fecha_y_hora_subida = (datetime.combine(dia_ultimo_horario, horarios[posicion_siguiente], tzinfo=zona_horaria)).isoformat()
             return fecha_y_hora_subida
 
-def subir_short(ruta_short, categoria, registrar_shorts, obtener_horario, ruta_raiz):
+def subir_short(ruta_short, categoria, registrar_shorts, obtener_horario, ruta_raiz, opciones_web):
     fecha_y_hora_subida = calcular_proximo_horario(obtener_horario, ruta_raiz)
     try:
         credenciales = autenticacion()

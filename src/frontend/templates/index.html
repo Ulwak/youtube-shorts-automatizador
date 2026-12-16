@@ -1,31 +1,51 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang = "en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <link rel="stylesheet" href="/static/styles/style.css">
+    <meta charset = "UTF-8">
+    <meta name = "viewport" content = "width=device-width, initial-scale=1.0">
+    <link rel = "stylesheet" href = "/static/styles/style.css">
     <title>Automatizador De Shorts De Youtube</title>
 </head>
 <body>
-    <div class="contenido">
+    <div class = "contenido">
         <h1>Automatizador De Shorts De Youtube</h1>
-        <h2 id="test_flask">Ingrese los datos para ensamblar su short</h2>
-        <table id="tabla">
+        <h2 id = "test_flask">Ingrese los datos para ensamblar su short</h2>
+        <table id = "tabla">
             <thead>
                 <tr>
-                    <th id="encabezado_tabla">Opcion</th>
-                    <th id="encabezado_tabla">Si/Yes</th>
-                    <th id="encabezado_tabla">No</th>
+                    <th id = "encabezado_tabla">Opcion</th>
+                    <th id = "encabezado_tabla">Si/Yes</th>
+                    <th id = "encabezado_tabla">No</th>
                 </tr>
                 <tr>
                     <td>Realizar backup de la DB si es necesario:</td>
-                    <td><input type="radio" id="opcion_respaldo_db_" name="opcion_respaldo_db" value="si"></td>
-                    <td><input type="radio" id="opcion_respaldo_db" name="opcion_respaldo_db" value="no"></td>
+                    <td><input type = "radio"  name = "opcion_respaldo_db" value = "si"></td>
+                    <td><input type = "radio"  name = "opcion_respaldo_db" value = "no"></td>
                 </tr>
                 <tr>
                     <td>Reutilizar memes si hace falta</td>
-                    <td><input type="radio" name="opcion_reutilizar_memes" value="si"></td>
-                    <td><input type="radio" name="opcion_reutilizar_memes" value="no"></td>
+                    <td><input type = "radio" name = "opcion_reutilizar_memes" value = "si"></td>
+                    <td><input type = "radio" name = "opcion_reutilizar_memes" value = "no"></td>
+                </tr>
+                <tr>
+                    <td>Publicar en Youtube</td>
+                    <td><input type = "radio"  name = "opcion_publicar_yt" value = "si"></td>
+                    <td><input type = "radio"  name = "opcion_publicar_yt" value = "no"></td>
+                </tr>
+                <tr>
+                    <td>Publicar en Facebook</td>
+                    <td><input type = "radio"  name = "opcion_publicar_fb" value = "si"></td>
+                    <td><input type = "radio"  name = "opcion_publicar_fb" value = "no"></td>
+                </tr>
+                <tr>
+                    <td>Publicar en Instagram</td>
+                    <td><input type = "radio" name = "opcion_publicar_ig" value = "si"></td>
+                    <td><input type = "radio" name = "opcion_publicar_ig" value = "no"></td>
+                </tr>
+                <tr>
+                    <td>Publicar en Tik Tok</td>
+                    <td><input type = "radio" name = "opcion_publicar_tt" value = "si"></td>
+                    <td><input type = "radio" name = "opcion_publicar_tt" value = "no"></td>
                 </tr>
             </thead>
         </table>

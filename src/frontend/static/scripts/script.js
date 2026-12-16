@@ -20,22 +20,54 @@ async function enviar_y_recibir_datos() {
 
     const respaldar_db = document.querySelector("input[name='opcion_respaldo_db']:checked")
     const reutilizar_memes = document.querySelector("input[name='opcion_reutilizar_memes']:checked")
+    const pub_yt = document.querySelector("input[name='opcion_publicar_yt']:checked")
+    const pub_fb = document.querySelector("input[name='opcion_publicar_fb']:checked")
+    const pub_ig = document.querySelector("input[name='opcion_publicar_ig']:checked")
+    const pub_tt = document.querySelector("input[name='opcion_publicar_tt']:checked")
     const api_key = input_api_key.value
     const cantidad_shorts = input_shorts.valueAsNumber
     
     if (!respaldar_db) {
         h2_informacion.innerText = "Falta aclarar si se tiene permitido respaldar la base de datos"
         return
-    } else if (!reutilizar_memes) {
+    }
+
+    if (!reutilizar_memes) {
         h2_informacion.innerText = "Falta aclarar si se tiene permitido reutilizar memes"
         return
-    } else if (!(api_key.trim())) {
+    }
+
+    if (!pub_yt) {
+        h2_informacion.innerText = "Falta aclarar si se debe publicar en Youtube"
+        return
+    }
+
+    if (!pub_fb) {
+        h2_informacion.innerText = "Falta aclarar si se debe publicar en Facebook"
+        return
+    }
+
+    if (!pub_ig) {
+        h2_informacion.innerText = "Falta aclarar si se debe publicar en Instagram"
+        return
+    }
+
+    if (!pub_tt) {
+        h2_informacion.innerText = "Falta aclarar si se debe publicar en Tik Tok"
+        return
+    }
+
+    if (!(api_key.trim())) {
         h2_informacion.innerText = "Falta introducir la API KEY de GEMINI"
         return
-    } else if (cantidad_shorts <= 0) {
+    }
+
+    if (cantidad_shorts <= 0) {
         h2_informacion.innerText = "La cantidad de shorts debe ser igual o mayor a 1."
         return
-    } else if (!cantidad_shorts) {
+    } 
+    
+    if (!cantidad_shorts) {
         h2_informacion.innerText = "Falta introducir la cantidad de shorts a crear"
         return
     }
@@ -46,9 +78,14 @@ async function enviar_y_recibir_datos() {
     const datos = {
         "respaldar_db": respaldar_db.value,
         "reutilizar_memes": reutilizar_memes.value,
+        "pub_yt": pub_yt.value,
+        "pub_fb": pub_fb.value,
+        "pub_ig": pub_ig.value,
+        "pub_tt": pub_tt.value,
         "cantidad_shorts": cantidad_shorts,
         "api_key_gemini": api_key
     }
+
     try{
         const respuesta = await fetch("http://localhost:8080/ensamblar-short", {
         method: "POST",
@@ -58,8 +95,8 @@ async function enviar_y_recibir_datos() {
         body: JSON.stringify(datos)
         });
         const resultado = await respuesta.json()
-        const informacion = resultado.respuesta
-        h2_informacion.innerText = informacion
+
+        h2_informacion.innerText = resultado.respuesta
     } catch (error) {
         h2_informacion.innerText = "Hubo un error con el servidor. Vuelva a intentar la creacion del short."
     } finally {

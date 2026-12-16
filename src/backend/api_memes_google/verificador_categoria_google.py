@@ -100,7 +100,7 @@ def llamada_api(extension, bytes_base64, categorias, desde_web, datos):
         load_dotenv()
         gemini_clave = os.getenv("GEMINI")
     else:
-        gemini_clave = datos[2]
+        gemini_clave = datos[6]
     url_gemini = (f"https://generativelanguage.googleapis.com/v1beta/models/gemini-3.1-flash-lite:generateContent?key={gemini_clave}")
     categoria = obtener_a_que_pertenece(url_gemini ,extension, bytes_base64, categorias)
     return categoria

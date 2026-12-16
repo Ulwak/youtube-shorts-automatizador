@@ -2,22 +2,22 @@ from time import perf_counter
 tiempo_inicial = perf_counter()
 import datetime
 import sys
-import shutil
 from pathlib import Path
-from Base.selector import seleccionador_archivos
-from Base.ensamblador import ensamblador_short
+from Base.edicion_seleccion.selector import seleccionador_archivos
+from Base.edicion_seleccion.ensamblador import ensamblador_short
 from DB.actualizador_db import actualizar_archivos, verificar_ultima_fecha_modificacion, comparar_fechas_de_modificacion
 from api_memes_google.descargador_y_verificador_memes import descargador_verificador, obtener_memes_ya_almacenados
 from DB.verificadores_creador_sql import iniciar_db, obtener_memes, obtener_archivos, actualizar_db, registrar_shorts, obtener_horario, obtener_horarios_carpetas, actualizador_archivos_db, registrador_revisiones, obtener_todos_registros_db, eliminador_registros_antiguos, verificar_si_hay_respaldos, respaldar
-from Base.subidor import subir_short
-from Base.log import crear_logs
+from Base.subida.subidor import subir_short
+from Base.logs.log import crear_logs
 
 def main():
-    desde_web, datos = capturar_datos()
-    
     ruta_raiz = Path(__file__).parent.parent.parent
 
     logs = crear_logs(ruta_raiz)
+
+    desde_web, datos = capturar_datos(logs)
+    
     try:
         iniciar_db(ruta_raiz)
         logs["database"].info("Base de datos inicializada correctamente")
@@ -80,7 +80,7 @@ def main():
             if not desde_web:
                 cantidad_shorts = int(input("Ingrese la cantidad de shorts que usted desea crear (mayor o igual a 1): "))
             else:
-                cantidad_shorts = datos[3]
+                cantidad_shorts = datos[7]
             if cantidad_shorts >= 1:
                 logs["ejecucion"].info(f"Cantidad de shorts requerida y validada (cantidad: {cantidad_shorts})")
                 break
@@ -100,7 +100,7 @@ def main():
             else:
                 continuar = datos[1]
             if continuar not in ["y", "yes", "si", "sí"]:
-                logs["ejecucion"].info("Finaliza la ejecucion por fallo de red")
+                logs["ejecucion"].info("Finaliza la ejecucion por fallo de red y falta de memes")
                 exit()
 
     for _ in range(cantidad_shorts):
@@ -108,7 +108,7 @@ def main():
         logs["ejecucion"].info("Se seleccionaron los memes para el short")
         ruta_short = ensamblador_short(memes, elementos[0], elementos[1], elementos[2], elementos[3], ruta_raiz)
         logs["ejecucion"].info("Se ensamblo el short")
-        id_short = subir_short(ruta_short, carpeta.name, registrar_shorts, obtener_horario, ruta_raiz)
+        id_short = subir_short(ruta_short, carpeta.name, registrar_shorts, obtener_horario, ruta_raiz, datos)
         logs["ejecucion"].info("Se subio el short")
         if id_short is None:
             print("No se movieron los archivos")
@@ -125,17 +125,19 @@ def main():
     tiempo_total = perf_counter() - tiempo_inicial
     logs["duracion"].info(f"Duracion total de la ejecucion: {tiempo_total}")
 
-def capturar_datos():
+def capturar_datos(logs):
     datos = []
     try:
         desde_web = sys.argv[1]
-        for veces in range(4):
+        for veces in range(8):
             dato = input("")
-            if veces == 3:
+            if veces == 7:
                 dato = int(dato)
             datos.append(dato)
+        logs["ejecucion"].info("La ejecucion comenzo desde el navegador web.")
         return desde_web, datos
     except:
+        logs["ejecucion"].info("La ejecucion comenzo desde el script de armador.py")
         desde_web = False
         return desde_web, None
 
