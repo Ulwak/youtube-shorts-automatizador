@@ -26,9 +26,7 @@ from DB.verificadores_creador_sql import iniciar_db, obtener_memes, obtener_arch
 from Base.subida.subidor import subir_short
 from Base.logs.log import crear_logs
 
-def main(logs, ruta_raiz):
-    desde_web, datos = capturar_datos(logs)
-    
+def main(logs, ruta_raiz, desde_web, datos):
     try:
         iniciar_db(ruta_raiz)
         logs["database"].info("Base de datos inicializada correctamente")
@@ -135,6 +133,7 @@ def main(logs, ruta_raiz):
     logs["ejecucion"].info("Finalizacion de la ejecucion del programa")
     tiempo_total = perf_counter() - tiempo_inicial
     logs["duracion"].info(f"Duracion total de la ejecucion: {tiempo_total}")
+    return cantidad_shorts
 
 def capturar_datos(logs):
     datos = []
@@ -156,11 +155,15 @@ if __name__ == "__main__":
         ruta_raiz = Path(__file__).parent.parent.parent
         logs = crear_logs(ruta_raiz)
 
-        uso_ram = memory_usage((main, (logs, ruta_raiz, )))
+        desde_web, datos = capturar_datos(logs)
+
+        if not desde_web:
+            uso_ram, cantidad_shorts = memory_usage((main, (logs, ruta_raiz, desde_web, datos, )), include_children=True, retval=True)
         
-        promedio_ram = round(sum(uso_ram) / len(uso_ram))
-        pico_maximo = round(max(uso_ram))
+            promedio_ram = round(sum(uso_ram) / len(uso_ram))
+            pico_maximo = round(max(uso_ram))
 
-        logs["recursos"].info(f"El uso promedio de RAM fue de: {promedio_ram} MB. El pico maximo fue de: {pico_maximo} MB")
-
+            logs["recursos"].info(f"El uso promedio de RAM fue de: {promedio_ram} MB. El pico maximo fue de: {pico_maximo} MB. Ejecucion realizada directamente sobre armador.py. Cantidad de shorts: {cantidad_shorts}")
+        else:
+            main(logs, ruta_raiz, desde_web, datos)
         

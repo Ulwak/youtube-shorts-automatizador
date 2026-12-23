@@ -12,8 +12,12 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 
-from logging import getLogger
 import subprocess
+import pillow_avif
+import shutil
+from logging import getLogger
+from PIL import Image
+
 ANCHO_DE_VIDEO = 1080
 ALTO_DE_VIDEO = 1920
 DURACION_DEL_SHORT = 15
@@ -22,19 +26,34 @@ TAMAÑO_IMAGENES_CENTRALES = (int(ANCHO_DE_VIDEO * 0.42), int(ALTO_DE_VIDEO * 0.
 ALTURA_TEXTO = 140
 log_ensamblador = getLogger("ensamblador")
 
+def normalizar_imagen(ruta_img, carpeta_temporal):
+
+    nombre_temp = f"{ruta_img.parent.name}_{ruta_img.stem}.png"
+    nueva_ruta = carpeta_temporal / nombre_temp
+    
+    with Image.open(ruta_img) as imagen:
+        imagen.load()
+        imagen.convert("RGBA").save(nueva_ruta, "PNG")
+        
+    return nueva_ruta
+
+
 def organizar_rutas(memes, fondo, like, comentarios, musica, ruta_raiz):
+    carpeta_temporal = ruta_raiz / "archivos_temporales"
+    carpeta_temporal.mkdir(parents = True, exist_ok = True)
+
     rutas = {
-        "fondo": str(fondo),
-        "like": str(like),
-        "meme1": str(memes[0]),
-        "meme2": str(memes[1]),
-        "comentario": str(comentarios),
+        "fondo": str(normalizar_imagen(fondo, carpeta_temporal)),
+        "like": str(normalizar_imagen(like, carpeta_temporal)),
+        "meme1": str(normalizar_imagen(memes[0], carpeta_temporal)),
+        "meme2": str(normalizar_imagen(memes[1], carpeta_temporal)),
+        "comentario": str(normalizar_imagen(comentarios, carpeta_temporal)),
         "musica": str(musica),
         "fuente": str(ruta_raiz / "fuentes" / "Anton" / "Anton-Regular.ttf").replace("\\", "/").replace(":", r"\:"),
         "ruta_raiz": str(ruta_raiz)
     }
-
-    return rutas
+    
+    return rutas, carpeta_temporal
 
 def ubicacion_de_imagenes():
     altura_imagenes = int(TAMAÑO_MEME_SUPERIOR_INFERIOR[1] * 2 + TAMAÑO_IMAGENES_CENTRALES[1] + ALTURA_TEXTO * 2)
@@ -88,7 +107,7 @@ def ensamblar_estructura_short(rutas, ubicaciones_img):
 
 def ensamblar_short(rutas, estructura_short, ruta_raiz):
     ubicacion_shorts = ruta_raiz / "output"
-    ubicacion_shorts.mkdir(parents=True, exist_ok=True)
+    ubicacion_shorts.mkdir(parents = True, exist_ok = True)
     contador = len(list([n for n in ubicacion_shorts.iterdir() if n.is_file() and not n.name.startswith('.')]))
     nombre = f"short_{contador + 1:03d}.mp4"
     ruta_short = ubicacion_shorts / nombre
@@ -120,13 +139,15 @@ def ensamblar_short(rutas, estructura_short, ruta_raiz):
     return ruta_short
 
 def ensamblador_short(memes, musica,fondo, like, comentarios, ruta_raiz):
-    rutas = organizar_rutas(memes, fondo, like, comentarios, musica, ruta_raiz)
+    rutas, carpeta_temporal = organizar_rutas(memes, fondo, like, comentarios, musica, ruta_raiz)
 
     ubicaciones_img = ubicacion_de_imagenes()
     
     estructura_short = ensamblar_estructura_short(rutas, ubicaciones_img)
 
     ruta_short = ensamblar_short(rutas, estructura_short, ruta_raiz)
+
+    shutil.rmtree(carpeta_temporal)
 
     return ruta_short
 

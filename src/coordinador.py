@@ -15,12 +15,18 @@
 import sys
 import subprocess
 import webbrowser
+from memory_profiler import memory_usage
+from logging import getLogger
 from threading import Timer
 from flask import Flask, jsonify, request, render_template
 from flask_cors import CORS
 from pathlib import Path
+from backend.Base.logs.log import crear_logs
 
 ruta_armador = Path(__file__).parent / "backend" / "armador.py"
+ruta_raiz = Path(__file__).parent.parent
+logs = crear_logs(ruta_raiz)
+
 
 server = Flask(__name__, template_folder="frontend/templates", static_folder="frontend/static")
 CORS(server)
@@ -47,13 +53,25 @@ def llamar_armador():
     ]
 
     inputs = "\n".join(datos) + "\n"
-    
-    short = subprocess.run(
-        [sys.executable, str(ruta_armador), "Desde Web"],
-        input = inputs,
-        capture_output = True,
-        text = True
+
+    def ejecutar_armador():
+        return subprocess.run(
+            [sys.executable, str(ruta_armador), "Desde Web"],
+            input=inputs,
+            capture_output=True,
+            text=True
         )
+
+    uso_ram, short = memory_usage(
+        ejecutar_armador,
+        include_children=True,
+        retval=True
+    )
+
+    promedio_ram = round(sum(uso_ram) / len(uso_ram))
+    pico_maximo = round(max(uso_ram))
+
+    logs["recursos"].info(f"El uso promedio de RAM fue de: {promedio_ram} MB. El pico maximo fue de: {pico_maximo} MB. Ejecucion realizada desde coordinador.py (Incluye navegador web). Cantidad de Shorts: {datos[7]}")
     
     id_del_short = short.stdout.strip().splitlines()
 
