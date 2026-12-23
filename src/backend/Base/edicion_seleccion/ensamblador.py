@@ -1,115 +1,132 @@
-import tempfile
-from moviepy import ImageClip, AudioFileClip, CompositeVideoClip, TextClip
+# Copyright 2026 Ulises Lazzarini
+#
+# Licensed under the Apache License, Version 2.0 (the "License");
+# you may not use this file except in compliance with the License.
+# You may obtain a copy of the License at
+#
+#     http://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an "AS IS" BASIS,
+# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+# See the License for the specific language governing permissions and
+# limitations under the License.
 
+from logging import getLogger
+import subprocess
 ANCHO_DE_VIDEO = 1080
 ALTO_DE_VIDEO = 1920
 DURACION_DEL_SHORT = 15
 TAMAÑO_MEME_SUPERIOR_INFERIOR = (int(ANCHO_DE_VIDEO * 0.85), int(ALTO_DE_VIDEO * 0.30))
-TAMAÑO_MEMES_CENTRALES = (int(ANCHO_DE_VIDEO * 0.42), int(ALTO_DE_VIDEO * 0.18))
-MARGEN_ALTURA = int(ALTO_DE_VIDEO * 0.03)
+TAMAÑO_IMAGENES_CENTRALES = (int(ANCHO_DE_VIDEO * 0.42), int(ALTO_DE_VIDEO * 0.18))
+ALTURA_TEXTO = 140
+log_ensamblador = getLogger("ensamblador")
 
-def size_de_imagenes(memes, fondo, like, comentarios):
-    
-    imagen_fondo = ImageClip(str(fondo)).with_duration(DURACION_DEL_SHORT)
+def organizar_rutas(memes, fondo, like, comentarios, musica, ruta_raiz):
+    rutas = {
+        "fondo": str(fondo),
+        "like": str(like),
+        "meme1": str(memes[0]),
+        "meme2": str(memes[1]),
+        "comentario": str(comentarios),
+        "musica": str(musica),
+        "fuente": str(ruta_raiz / "fuentes" / "Anton" / "Anton-Regular.ttf").replace("\\", "/").replace(":", r"\:"),
+        "ruta_raiz": str(ruta_raiz)
+    }
 
-    imagen_memes = [ImageClip(str(i)).with_duration(DURACION_DEL_SHORT) for i in memes]
+    return rutas
 
-    datos = [like, comentarios]
-    imagenes = [ImageClip(str(n)).with_duration(DURACION_DEL_SHORT) for n in datos]
-    
-    imagen_fondo = imagen_fondo.resized((ANCHO_DE_VIDEO, ALTO_DE_VIDEO))
+def ubicacion_de_imagenes():
+    altura_imagenes = int(TAMAÑO_MEME_SUPERIOR_INFERIOR[1] * 2 + TAMAÑO_IMAGENES_CENTRALES[1] + ALTURA_TEXTO * 2)
 
-    imagen_memes = [k.resized(TAMAÑO_MEME_SUPERIOR_INFERIOR) for k in imagen_memes]
-
-    imagenes = [l.resized(TAMAÑO_MEMES_CENTRALES) for l in imagenes]
-
-    return imagenes, imagen_fondo, imagen_memes
-
-def textos_short_creacion_ubicacion(ruta_raiz):
-    texto1 = TextClip(
-        text="\nMEMES PARA TODOS/AS\n",
-        font_size=70,
-        font= str(ruta_raiz / "fuentes" / "Anton" / "Anton-Regular.ttf"),
-        color="#ff66cc",
-        stroke_color="#ff00aa",
-        stroke_width=3,
-        bg_color= (0, 0, 0, 0),
-    ).with_duration(DURACION_DEL_SHORT)
-
-    texto2 = TextClip(
-        text="\nLIKE Y SUSCRIBETE\n",
-        font_size=70,
-        font= str(ruta_raiz / "fuentes" / "Anton" / "Anton-Regular.ttf"),
-        color="#ff66cc",
-        stroke_color="#ff00aa",
-        stroke_width=3,
-        bg_color= (0, 0, 0, 0),
-    ).with_duration(DURACION_DEL_SHORT)
-
-    return texto1, texto2
-
-def ubicacion_de_imagenes(imagenes, imagen_memes, texto1, texto2):
-    altura_imagenes = int(imagen_memes[0].h + imagen_memes[1].h + imagenes[0].h + texto1.h + texto2.h)
     margen = int((ALTO_DE_VIDEO - altura_imagenes) / 2)
-    altura_meme_1_2 = imagen_memes[0].h
+
+    altura_meme_1_2 = TAMAÑO_MEME_SUPERIOR_INFERIOR[1]
     y_meme1 = margen
-    x_meme1_2 = int((ANCHO_DE_VIDEO - imagen_memes[0].w) / 2)
 
-    texto1_y = int(margen + altura_meme_1_2)
-    texto1_y = int(texto1_y - 70)
-    texto1_x = int((ANCHO_DE_VIDEO - texto1.w) / 2)
+    texto1_y = int(margen + altura_meme_1_2 + 45)
 
-    altura_centrales = imagenes[0].h
-    y_central = int(margen + altura_meme_1_2 + texto1.h - 20)
-    x_central1 = int((ANCHO_DE_VIDEO - (imagenes[0].w * 2)) / 2)
-    x_central2 = int(x_central1 + imagenes[0].w)
+    altura_centrales = TAMAÑO_IMAGENES_CENTRALES[1]
+    y_central = int(margen + altura_meme_1_2 + ALTURA_TEXTO - 20)
 
-    texto2_y = int(margen + altura_meme_1_2 + texto1.h + altura_centrales)
-    texto2_y = int(texto2_y - 70)
-    texto2_x = int((ANCHO_DE_VIDEO - texto2.w) / 2)
+    texto2_y = int(margen + altura_meme_1_2 + ALTURA_TEXTO + altura_centrales + 45)
 
-    y_meme2 = int(margen + altura_meme_1_2 + texto1.h + altura_centrales + texto2.h - 20)
-       
-    imagen_memes[0] = imagen_memes[0].with_position((x_meme1_2, y_meme1))
-    imagen_memes[1] = imagen_memes[1].with_position((x_meme1_2, y_meme2))
+    y_meme2 = int(margen + altura_meme_1_2 + ALTURA_TEXTO * 2 + altura_centrales - 20)
 
-    texto1 = texto1.with_position((texto1_x, texto1_y))
-    texto2 = texto2.with_position((texto2_x, texto2_y))
+    ubicaciones_img = {
+        "meme1": y_meme1,
+        "texto1": texto1_y,
+        "central": y_central,
+        "texto2": texto2_y,
+        "meme2": y_meme2
+    }
 
-    imagenes[0] = imagenes[0].with_position((x_central1, y_central))
-    imagenes[1] = imagenes[1].with_position((x_central2, y_central))
+    return ubicaciones_img
 
-    return imagenes, imagen_memes, texto1, texto2
+def ensamblar_estructura_short(rutas, ubicaciones_img):
+    texto1 = "MEMES PARA TODOS/AS"
+    texto2 = "LIKE Y SUSCRIBETE"
 
-def ensamblar_short(imagenes, imagen_fondo, imagen_memes, texto1, texto2, musica, ruta_raiz):
+    #recordatorio, se unen solos por la falta de comas (concatenacion implicita, buscar una forma mejor luego si la hay)
+    #Ignorar este comentario. Solo es un recordatorio :3.
 
-    musica = AudioFileClip(str(musica)).with_duration(DURACION_DEL_SHORT)
+    estructura_short = (
+        f"[0:v]scale={ANCHO_DE_VIDEO}:{ALTO_DE_VIDEO}[bg];"
+        f"[1:v]scale={TAMAÑO_MEME_SUPERIOR_INFERIOR[0]}:{TAMAÑO_MEME_SUPERIOR_INFERIOR[1]}[meme1];"
+        f"[2:v]scale={TAMAÑO_MEME_SUPERIOR_INFERIOR[0]}:{TAMAÑO_MEME_SUPERIOR_INFERIOR[1]}[meme2];"
+        f"[3:v]scale={TAMAÑO_IMAGENES_CENTRALES[0]}:{TAMAÑO_IMAGENES_CENTRALES[1]}[provocar_like];"
+        f"[4:v]scale={TAMAÑO_IMAGENES_CENTRALES[0]}:{TAMAÑO_IMAGENES_CENTRALES[1]}[provocar_comentarios];"
+        f"[bg][meme1]overlay=x=(W-w)/2:y={ubicaciones_img["meme1"]}[v1];"
+        f"[v1][provocar_like]overlay=x=(W/2)-w:y={ubicaciones_img["central"]}[v2];"
+        f"[v2][provocar_comentarios]overlay=x=(W/2):y={ubicaciones_img["central"]}[v3];"
+        f"[v3][meme2]overlay=x=(W-w)/2:y={ubicaciones_img["meme2"]}[v4];"
+        f"[v4]drawtext=text='{texto1}':fontfile='{rutas["fuente"]}':fontsize=55:fontcolor=#ff66cc:borderw=3:bordercolor=#ff00aa:x=(w-text_w)/2:y={ubicaciones_img['texto1']}[v5];"
+        f"[v5]drawtext=text='{texto2}':fontfile='{rutas["fuente"]}':fontsize=55:fontcolor=#ff66cc:borderw=3:bordercolor=#ff00aa:x=(w-text_w)/2:y={ubicaciones_img['texto2']}[outv]"
+    )
 
+    return estructura_short
+
+def ensamblar_short(rutas, estructura_short, ruta_raiz):
     ubicacion_shorts = ruta_raiz / "output"
+    ubicacion_shorts.mkdir(parents=True, exist_ok=True)
     contador = len(list([n for n in ubicacion_shorts.iterdir() if n.is_file() and not n.name.startswith('.')]))
     nombre = f"short_{contador + 1:03d}.mp4"
-
-    short = CompositeVideoClip([imagen_fondo, imagen_memes[0], imagenes[0], imagenes[1], imagen_memes[1], texto1, texto2]).with_audio(musica)
-
-    short.write_videofile(str(ubicacion_shorts / nombre), fps = 30, temp_audiofile_path = tempfile.gettempdir())
-
-    cerrar = [imagen_fondo, texto1, texto2, musica] + imagenes + imagen_memes
-
-    for n in cerrar:
-        n.close()
-
     ruta_short = ubicacion_shorts / nombre
+
+    comando = [
+        "ffmpeg", "-y",
+        "-loop", "1", "-i", rutas["fondo"],       
+        "-loop", "1", "-i", rutas["meme1"],      
+        "-loop", "1", "-i", rutas["meme2"],       
+        "-loop", "1", "-i", rutas["like"],        
+        "-loop", "1", "-i", rutas["comentario"],
+        "-i", rutas["musica"],                    
+        "-filter_complex", estructura_short,
+        "-map", "[outv]",
+        "-map", "5:a",
+        "-t", str(DURACION_DEL_SHORT),
+        "-c:v", "libx264", "-preset", "veryfast", "-pix_fmt", "yuv420p",
+        "-colorspace", "bt709", "-color_primaries", "bt709", "-color_trc", "bt709",
+        "-c:a", "aac", "-b:a", "192k",
+        str(ruta_short)
+    ]
+    
+    try:
+        subprocess.run(comando, check=True)
+    except Exception as error_ensa_short:
+        log_ensamblador.error(f"Ocurrio un error al ejecutar el ensamblaje con FFMPEG: {error_ensa_short}")
+        exit()
 
     return ruta_short
 
 def ensamblador_short(memes, musica,fondo, like, comentarios, ruta_raiz):
-    imagenes, imagen_fondo, imagen_memes = size_de_imagenes(memes, fondo, like, comentarios)
+    rutas = organizar_rutas(memes, fondo, like, comentarios, musica, ruta_raiz)
 
-    texto1, texto2 = textos_short_creacion_ubicacion(ruta_raiz)
-
-    imagenes, imagen_memes, texto1, texto2 = ubicacion_de_imagenes(imagenes, imagen_memes, texto1, texto2)
+    ubicaciones_img = ubicacion_de_imagenes()
     
-    ruta_short = ensamblar_short(imagenes, imagen_fondo, imagen_memes, texto1, texto2, musica, ruta_raiz)
+    estructura_short = ensamblar_estructura_short(rutas, ubicaciones_img)
+
+    ruta_short = ensamblar_short(rutas, estructura_short, ruta_raiz)
 
     return ruta_short
 

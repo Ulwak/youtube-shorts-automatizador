@@ -112,7 +112,7 @@ El automatizador de shorts funciona descargando memes mediante varios workers de
 > En caso de que el usuario no tenga conexion a internet se realizara un conteo rapido de los memes en sus carpetas y se le avisara de si tiene suficientes para continuar o si no le alcanzan para cubrir el peor de los escenarios (el cual seria de que se repita la misma carpeta siempre). Se le preguntara al usuario si quiere proseguir o si quiere detenerse a rellenar las carpetas. Esto sucede debido a que en caso de que el usuario permita la reutilizacion cuando el programa seleccione una carpeta vacia de memes el mismo enviara una consulta SQL para colocar el estado de todos los memes en "no usados" en la base de datos (convirtiendo su estado de 1 a 0 en la base de datos) para poder seguir con el funcionamiento del programa mediante el reciclaje de memes ya utilizados. En caso de que luego de esto los memes no sean suficientes se le solicitara al usuario rellenar cada carpeta con la cantidad minima de memes para asegurar su funcionamiento. Lo mismo sucedera con la carpeta de musica, likes, fondos y comentarios aunque en el caso de estos sera necesario rellenarlos con minimo 1 archivo de su tipo manualmente (En un futuro se incluira un autorrellenado para evitar trabajo manual).
 
 ### ¿Como selecciona el programa las diferentes imagenes?
-> Finalmente, el programa envia una consulta SQL para extraer la ruta de dos memes de una categoria al azar que no hayan sido utilizados, una musica aleatoria , un fondo aleatorio, una imagen para generar comentarios aleatoria y una imagen para generar likes aleatoria. Posteriormente le pasara estos archivos a ensamblador.py el cual sera el encargado de ajustarlos y ensamblar el video para su posterior subida.
+> Finalmente, el programa envia una consulta SQL para extraer la ruta de dos memes de una categoria al azar que no hayan sido utilizados, una musica aleatoria , un fondo aleatorio, una imagen para generar comentarios aleatoria y una imagen para generar likes aleatoria. Posteriormente le pasara estos archivos a ensamblador.py el cual sera el encargado de ajustarlos y ensamblar el video para su posterior subida mediante FFMPEG (Antiguamente utilizaba Moviepy pero FFMPEG es mucho mas veloz y utiliza menor cantidad de recursos).
 
 ### ¿Que sucede al terminar de ensamblar el video?
 > Cuando ensamblador.py termina de armar el video el mismo es enviado a subidor.py el cual se encarga de consultar a la base de datos sobre el horario de subida del ultimo video en su respectiva plataforma para determinar a que hora debera programar el video siguiente (Por defecto se suben con 6 horas de diferencias entre ellos). En caso de que en la base de datos no haya ningun registro, obtendra la hora y fecha del dispositivo para posteriormente calcular la proxima hora de subida. Luego de ese proceso se preparan los metadatos que requiere la API de Youtube para la subida del short (titulo, descipcion, hashtags, etc) y finalmente el video es subido al canal del usuario programado para alguno de los siguientes horarios: 05:45, 11:45, 17:45 y 23:45. Luego muestra un mensaje en pantalla indicando que la carga fue exitosa y registra en la base de datos el ID del short, el titulo con el que fue subido, su fecha de creacion y la fecha en la que se hara publico.
@@ -120,7 +120,7 @@ El automatizador de shorts funciona descargando memes mediante varios workers de
 ### ¿Que sucede al finalizar la subida del video?
 > Finalmente armador.py se encarga de actualizar el estado de los memes, imagen para causar comentarios, imagen para pedir likes, la musica y el fondo a "usado" en la base de datos (Esto alterando la columna estado: 1 = Usado, 0 = Sin usar).
 
-## 4. ¿Cómo lo bajo a mi Visual Studio Code?
+## 4. ¿Cómo lo bajo y adapto a mi Visual Studio Code?
 Para poder traer la estructura del proyecto y preparar el entorno usted debera tener instalado Git en su sistema (Si no lo tiene vea el punto 9). Luego de esto debera abrir Visual Studio Code en una carpeta de su preferencia, abrir una terminal y ejecutar el siguiente comando:
 
 ```bash
@@ -139,13 +139,22 @@ Posteriormente puede crear carpetas para que los memes sean categorizados en dif
 
 Posteriormente debera comprobar que el archivo metadata.json contenga una categoria para cada carpeta que haya creado. Para agregar los nuevos metadatos de una nueva categoria debera utilizar la estructura que ya contiene de ejemplo para la carpeta de "Varios".
 
-Finalmente debera realizar la instalacion de las librerias necesarias para poder utilizar el proyecto sin que se produzcan errores (Es recomendable configurar primero el entorno .venv de Python como se indica en el paso 8) mediante el uso del siguiente comando:
+Finalmente debera realizar la instalacion de las librerias y, de ser necesario, la instalacion de FFMPEG necesarias para poder utilizar el proyecto sin que se produzcan errores (Es recomendable configurar primero el entorno .venv de Python como se indica en el paso 8) mediante el uso del siguiente comando:
 
 ```bash
 pip install -r requirements.txt
 ```
 
 Pip se encargara de descargar todas las librerias necesarias para el proyecto automaticamente mediante la lista "requirements.txt".
+
+### ¿Que sucede si el dispositivo no tiene instalado FFMPEG?
+> Si el dispositivo no tiene instalado FFMPEG usted debera abrir una terminal de CMD o PowerShell en la cual ejecutara el siguiente comando para instalarlo y poder utilizarlo posteriormente:
+
+> ```bash
+> winget install Gyan.FFmpeg
+> ```
+
+> Al finalizar la instalacion se podra proseguir con el resto de pasos para la utilizacion del programa.
 
 ## 5. ¿Qué necesito para hacerlo funcionar?
 Para que el programa funcione se deben considerar diferentes aspectos:
@@ -233,12 +242,17 @@ Finalmente para activar el entorno virtual usted debera ejecutar el siguiente co
 .venv\Scripts\activate.bat
 ```
 
+# Modificaciones / Objetivos ya alcanzados:
+
+1. Pasar de depender de carpetas fisicas para el control de si un meme fue usado o no a utilizar por completo una DB que se mantiene sincronizada con los archivos fisicos en las carpetas.
+2. Permitir un Backup basico de la DB a una carpeta auxiliar.
+3. Migrar de Moviepy a FFMPEG para mayor velocidad y eficiencia en los recursos del dispositivo al momento de ensamblar los videos.
+
 # Modificaciones objetivo en un futuro:
 
-1. Migrar de Moviepy a FFMPEG para mayor velocidad y eficiencia en los recursos del dispositivo al ensamblar un short.
-2. Mayor manejo de errores.
-3. Mayor sistema de logs.
-4. Refactorizar para mantener el codigo mas legible.
-5. Mejorar el sistema de Backups para permitir el almacenamiento en la nube y no solo a nivel local. Ampliar las copias a varios backups y no unicamente 1 solo archivo que se reemplaza en cada respaldo.
-6. Agregar documentación tanto en Inglés como en Español.
-7. Mejorar la pagina web mediante diferentes menus, graficas, analiticas, etc.
+1. Mayor manejo de errores.
+2. Mayor sistema de logs.
+3. Refactorizar para mantener el codigo mas legible.
+4. Mejorar el sistema de Backups para permitir el almacenamiento en la nube y no solo a nivel local. Ampliar las copias a varios backups y no unicamente 1 solo archivo que se reemplaza en cada respaldo.
+5. Agregar documentación tanto en Inglés como en Español.
+6. Mejorar la pagina web mediante diferentes menus, graficas, analiticas, etc.

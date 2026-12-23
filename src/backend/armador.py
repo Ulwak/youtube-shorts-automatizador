@@ -1,5 +1,20 @@
+# Copyright 2026 Ulises Lazzarini
+#
+# Licensed under the Apache License, Version 2.0 (the "License");
+# you may not use this file except in compliance with the License.
+# You may obtain a copy of the License at
+#
+#     http://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an "AS IS" BASIS,
+# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+# See the License for the specific language governing permissions and
+# limitations under the License.
+
 from time import perf_counter
 tiempo_inicial = perf_counter()
+from memory_profiler import memory_usage
 import datetime
 import sys
 from pathlib import Path
@@ -11,11 +26,7 @@ from DB.verificadores_creador_sql import iniciar_db, obtener_memes, obtener_arch
 from Base.subida.subidor import subir_short
 from Base.logs.log import crear_logs
 
-def main():
-    ruta_raiz = Path(__file__).parent.parent.parent
-
-    logs = crear_logs(ruta_raiz)
-
+def main(logs, ruta_raiz):
     desde_web, datos = capturar_datos(logs)
     
     try:
@@ -142,4 +153,14 @@ def capturar_datos(logs):
         return desde_web, None
 
 if __name__ == "__main__":
-    main()
+        ruta_raiz = Path(__file__).parent.parent.parent
+        logs = crear_logs(ruta_raiz)
+
+        uso_ram = memory_usage((main, (logs, ruta_raiz, )))
+        
+        promedio_ram = round(sum(uso_ram) / len(uso_ram))
+        pico_maximo = round(max(uso_ram))
+
+        logs["recursos"].info(f"El uso promedio de RAM fue de: {promedio_ram} MB. El pico maximo fue de: {pico_maximo} MB")
+
+        
