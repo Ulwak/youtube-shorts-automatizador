@@ -16,7 +16,6 @@ import sys
 import subprocess
 import webbrowser
 from memory_profiler import memory_usage
-from logging import getLogger
 from threading import Timer
 from flask import Flask, jsonify, request, render_template
 from flask_cors import CORS

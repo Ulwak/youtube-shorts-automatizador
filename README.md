@@ -256,3 +256,26 @@ Finalmente para activar el entorno virtual usted debera ejecutar el siguiente co
 4. Mejorar el sistema de Backups para permitir el almacenamiento en la nube y no solo a nivel local. Ampliar las copias a varios backups y no unicamente 1 solo archivo que se reemplaza en cada respaldo.
 5. Agregar documentación tanto en Inglés como en Español.
 6. Mejorar la pagina web mediante diferentes menus, graficas, analiticas, etc.
+
+# Consumo de memoria RAM en ejecucion (En base a 4 ejecuciones de prueba realizadas):
+
+## Consumo al producir 1 video:
+> Ejecucion realizada desde `COORDINADOR.PY` (Incluye navegador web como interfaz grafica). El uso promedio de RAM es de 1152 MB. El pico maximo detectado fue de 1469 MB. 
+
+> Ejecucion realizada directamente sobre `ARMADOR.PY` (Interaccion mediante terminal de comandos). El uso promedio de RAM fue de 325 MB. El pico maximo fue de 636 MB.
+
+## Consumo al producir 4 videos SEGUIDOS:
+> Ejecucion realizada desde `COORDINADOR.PY` (Incluye navegador web como interfaz grafica). El uso promedio de RAM fue de: 1173 MB. El pico maximo fue de: 1473 MB. 
+
+> Ejecucion realizada directamente sobre `ARMADOR.PY` (Interaccion mediante terminal de comandos). El uso promedio de RAM fue de: 303 MB. El pico maximo fue de: 640 MB.
+
+## ¿Que incluye el consumo de `COORDINADOR.PY`?
+> `COORDINADOR.PY` Incluye el arbol completo de procesos, o en palabras mas sencillas, `ARMADOR.PY` (Y sus respectivos modulos) + Servidor de Flask API + Instancia en Navegador Web + Motor Nativo de FFMPEG.
+
+## ¿Que incluye el consumo de `ARMADOR.PY`?
+
+> `ARMADOR.PY` Incluye el arbol de procesos pertenecientes al Backend, o en palabras mas sencillas, `ARMADOR.PY` (Y sus respectivos modulos) + Motor Nativo de FFMPEG.
+
+## ¿Que demuestran estas ejecuciones?
+
+> Estas ejecuciones permiten observar el consumo de memoria RAM que tiene el programa. En las mismas se observa que el consumo se mantiene estable al aumentar la cantidad de videos, demostrando que no tiene fugas de memoria y que puede producir tandas mayores sin aumentar el consumo de memoria RAM.
